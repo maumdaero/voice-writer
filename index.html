@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마음대로 음성 글쓰기 | gold000생활정보와 교육이야기</title>
+  <meta name="description" content="말로 편하게 티스토리 블로그 초안을 작성하고, 1,500자 애드센스 기준 글자수 확인·자동 문장 정리·원클릭 복사까지 한 번에 하는 한국어 음성 글쓰기 메모장입니다." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-soft: #eef3f0;
+      --ink: #1a2420;
+      --muted: #5a6761;
+      --border: #dce4df;
+      --primary: #1f513f;
+      --primary-hover: #173e30;
+      --danger: #d64545;
+      --danger-soft: #fdecec;
+      --accent: #d46b28;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(26, 36, 32, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      width: min(1040px, calc(100% - 28px));
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm.active,
+    .btn-sm:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    main {
+      padding: 22px 0 48px;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Voice Control Bar */
+    .voice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      margin-bottom: 16px;
+    }
+
+    .btn-mic {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(31, 81, 63, 0.28);
+    }
+
+    .btn-mic:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-mic.recording {
+      background: var(--danger);
+      box-shadow: 0 0 0 6px rgba(214, 69, 69, 0.2);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(214, 69, 69, 0.35); }
+      70% { box-shadow: 0 0 0 12px rgba(214, 69, 69, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(214, 69, 69, 0); }
+    }
+
+    .status-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .status-line {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .interim-box {
+      margin-top: 4px;
+      font-size: 0.88rem;
+      color: var(--primary);
+      min-height: 22px;
+      font-style: italic;
+    }
+
+    .unsupported-banner {
+      display: none;
+      background: var(--danger-soft);
+      color: #8f2222;
+      border: 1px solid #f4c2c2;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    /* Quick insert toolbar */
+    .quick-insert {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    /* Editor */
+    .title-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cat-select {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .title-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .title-input:focus,
+    .editor-area:focus {
+      outline: 2px solid rgba(31, 81, 63, 0.25);
+      border-color: var(--primary);
+    }
+
+    .editor-area {
+      width: 100%;
+      min-height: 390px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 1.04rem;
+      line-height: 1.8;
+      resize: vertical;
+      color: var(--ink);
+    }
+
+    .editor-area.font-sm { font-size: 0.94rem; }
+    .editor-area.font-md { font-size: 1.06rem; }
+    .editor-area.font-lg { font-size: 1.22rem; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-danger-outline {
+      margin-left: auto;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #ecc6c6;
+      background: #fff;
+      color: var(--danger);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Sidebar */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .side-title {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      color: var(--primary);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-row:last-of-type { border-bottom: 0; }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+
+    .tip-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .draft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .draft-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .draft-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .draft-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .draft-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 840px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎙️</div>
+        <div>
+          <h1>마음대로 음성 글쓰기</h1>
+          <p>gold000생활정보와 교육이야기 전용 · 티스토리 초안 메모장</p>
+        </div>
+      </div>
+      <div class="font-controls">
+        <span>글자 크기</span>
+        <button class="btn-sm" data-font="font-sm" type="button">작게</button>
+        <button class="btn-sm active" data-font="font-md" type="button">보통</button>
+        <button class="btn-sm" data-font="font-lg" type="button">크게</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div id="unsupportedBanner" class="unsupported-banner">
+        현재 브라우저에서는 웹 음성 인식이 지원되지 않습니다. <strong>크롬(Chrome)</strong> 또는 <strong>엣지(Edge)</strong> 브라우저로 열어 주세요.
+      </div>
+
+      <div class="voice-bar">
+        <button id="micBtn" class="btn-mic" type="button">
+          <span id="micIcon">🎙️</span>
+          <span id="micLabel">말하기 시작</span>
+        </button>
+        <div class="status-wrap">
+          <div id="statusLine" class="status-line">버튼을 누르고 편하게 말씀하세요 (단축키: F2)</div>
+          <div id="interimBox" class="interim-box">말씀하시는 내용이 여기에 실시간으로 표시됩니다...</div>
+        </div>
+      </div>
+
+      <div class="quick-insert" aria-label="빠른 문장 부호 및 서식 입력">
+        <button class="chip-btn" data-insert=". " type="button">마침표 (.)</button>
+        <button class="chip-btn" data-insert=", " type="button">쉼표 (,)</button>
+        <button class="chip-btn" data-insert="? " type="button">물음표 (?)</button>
+        <button class="chip-btn" data-insert="\n" type="button">줄바꿈 (↵)</button>
+        <button class="chip-btn" data-insert="\n\n" type="button">문단 나누기</button>
+        <button class="chip-btn" data-insert="\n\n■ " type="button">소제목 (■)</button>
+        <button class="chip-btn" data-insert="\n- " type="button">목록 (-)</button>
+      </div>
+
+      <div class="title-row">
+        <select id="categorySelect" class="cat-select" aria-label="카테고리 선택">
+          <option value="생활정보">생활정보</option>
+          <option value="교육 .학습">교육 .학습</option>
+        </select>
+        <input id="titleInput" class="title-input" type="text" placeholder="블로그 글 제목을 입력하거나 붙여넣으세요" />
+      </div>
+
+      <textarea
+        id="editor"
+        class="editor-area font-md"
+        placeholder="「말하기 시작」 버튼을 누르고 편하게 말씀하시면 이곳에 자동으로 받아쓰기 됩니다. 중간에 키보드로 직접 수정하셔도 됩니다."
+      ></textarea>
+
+      <div class="action-bar">
+        <button id="copyAllBtn" class="btn-primary" type="button">📋 제목+본문 복사</button>
+        <button id="copyBodyBtn" class="btn-outline" type="button">본문만 복사</button>
+        <button id="cleanTextBtn" class="btn-outline" type="button">✨ 띄어쓰기·문단 정리</button>
+        <button id="saveDraftBtn" class="btn-outline" type="button">💾 초안 보관</button>
+        <button id="downloadTxtBtn" class="btn-outline" type="button">⬇ TXT 저장</button>
+        <button id="clearBtn" class="btn-danger-outline" type="button">새 글</button>
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <div class="card">
+        <h2 class="side-title">📊 실시간 글자수 (애드센스 기준)</h2>
+        <div class="stat-row">
+          <span>공백 제외 글자수</span>
+          <strong id="charNoSpace">0자</strong>
+        </div>
+        <div class="stat-row">
+          <span>공백 포함 글자수</span>
+          <strong id="charWithSpace">0자</strong>
+        </div>
+        <div class="stat-row">
+          <span>문단 수</span>
+          <strong id="paraCount">0개</strong>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>권장 목표 (공백 제외 1,500자)</span>
+            <strong id="goalPct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="goalFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="side-title">💡 음성 글쓰기 꿀팁</h2>
+        <ul class="tip-list">
+          <li><strong>크롬·엣지</strong>에서 마이크 권한을 「허용」해 주세요.</li>
+          <li>말하다가 <strong>"줄바꿈"</strong> 또는 <strong>"문단 나누기"</strong>라고 말하면 자동으로 줄이 바뀝니다.</li>
+          <li>말씀이 끊겨도 자동 재시작되니 천천히 생각하며 말씀하세요.</li>
+          <li>작성 내용은 브라우저에 <strong>실시간 자동 저장</strong>됩니다.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="side-title">🗂️ 저장된 초안 보관함</h2>
+        <div id="draftList" class="draft-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CURRENT_KEY = 'maumdaero_voice_current_v1';
+    const DRAFTS_KEY = 'maumdaero_voice_drafts_v1';
+
+    const micBtn = document.getElementById('micBtn');
+    const micIcon = document.getElementById('micIcon');
+    const micLabel = document.getElementById('micLabel');
+    const statusLine = document.getElementById('statusLine');
+    const interimBox = document.getElementById('interimBox');
+    const unsupportedBanner = document.getElementById('unsupportedBanner');
+    const categorySelect = document.getElementById('categorySelect');
+    const titleInput = document.getElementById('titleInput');
+    const editor = document.getElementById('editor');
+    const charNoSpace = document.getElementById('charNoSpace');
+    const charWithSpace = document.getElementById('charWithSpace');
+    const paraCount = document.getElementById('paraCount');
+    const goalPct = document.getElementById('goalPct');
+    const goalFill = document.getElementById('goalFill');
+    const draftList = document.getElementById('draftList');
+    const toast = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function updateStats() {
+      const text = editor.value;
+      const noSpace = text.replace(/\s+/g, '').length;
+      const withSpace = text.length;
+      const paras = text.trim() ? text.trim().split(/\n+/).filter(Boolean).length : 0;
+      const pct = Math.min(100, Math.round((noSpace / 1500) * 100));
+
+      charNoSpace.textContent = `${noSpace.toLocaleString()}자`;
+      charWithSpace.textContent = `${withSpace.toLocaleString()}자`;
+      paraCount.textContent = `${paras}개`;
+      goalPct.textContent = `${pct}%`;
+      goalFill.style.width = `${pct}%`;
+      goalFill.style.background = noSpace >= 1500 ? '#1f513f' : '#d46b28';
+    }
+
+    function saveCurrent() {
+      try {
+        localStorage.setItem(CURRENT_KEY, JSON.stringify({
+          category: categorySelect.value,
+          title: titleInput.value,
+          body: editor.value
+        }));
+      } catch {}
+    }
+
+    function loadCurrent() {
+      try {
+        const raw = localStorage.getItem(CURRENT_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.category) categorySelect.value = data.category;
+        if (data.title) titleInput.value = data.title;
+        if (data.body) editor.value = data.body;
+      } catch {}
+      updateStats();
+    }
+
+    function insertAtCursor(str) {
+      const start = editor.selectionStart ?? editor.value.length;
+      const end = editor.selectionEnd ?? editor.value.length;
+      const before = editor.value.slice(0, start);
+      const after = editor.value.slice(end);
+      editor.value = before + str + after;
+      const nextPos = start + str.length;
+      editor.selectionStart = nextPos;
+      editor.selectionEnd = nextPos;
+      editor.focus();
+      updateStats();
+      saveCurrent();
+    }
+
+    function processSpokenText(raw) {
+      let text = raw.trim();
+      if (!text) return '';
+      if (text === '줄바꿈' || text === '줄 바꿈') return '\n';
+      if (text === '문단 나누기' || text === '엔터 두 번') return '\n\n';
+      text = text
+        .replace(/\s*마침표$/g, '.')
+        .replace(/\s*쉼표$/g, ',')
+        .replace(/\s*물음표$/g, '?');
+      const needsSpace = editor.value.length > 0 && !/[\s\n]$/.test(editor.value);
+      return (needsSpace ? ' ' : '') + text;
+    }
+
+    // Speech Recognition setup
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+    let shouldRestart = false;
+
+    if (!SpeechRecognition) {
+      unsupportedBanner.style.display = 'block';
+      micBtn.disabled = true;
+      micBtn.style.opacity = '0.5';
+    } else {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ko-KR';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        micIcon.textContent = '⏹️';
+        micLabel.textContent = '듣는 중... (누르면 멈춤)';
+        statusLine.textContent = '마이크가 켜졌습니다. 편하게 말씀해 주세요!';
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let finalChunk = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalChunk += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+        interimBox.textContent = interim ? `인식 중: "${interim}"` : '계속 말씀하세요...';
+        if (finalChunk) {
+          const formatted = processSpokenText(finalChunk);
+          if (formatted) insertAtCursor(formatted);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          shouldRestart = false;
+          statusLine.textContent = '마이크 권한이 차단되었습니다. 주소창 왼쪽 자물쇠/설정에서 마이크를 「허용」해 주세요.';
+        } else if (event.error === 'audio-capture') {
+          shouldRestart = false;
+          statusLine.textContent = '연결된 마이크를 찾을 수 없습니다. 마이크 연결을 확인해 주세요.';
+        } else if (event.error !== 'no-speech') {
+          statusLine.textContent = `음성 인식 안내: ${event.error}`;
+        }
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        if (shouldRestart) {
+          try {
+            recognition.start();
+            return;
+          } catch {}
+        }
+        micBtn.classList.remove('recording');
+        micIcon.textContent = '🎙️';
+        micLabel.textContent = '말하기 시작';
+        statusLine.textContent = '음성 입력이 잠시 멈췄습니다. 계속하려면 버튼을 누르세요.';
+        interimBox.textContent = '';
+      };
+    }
+
+    function toggleRecording() {
+      if (!recognition) return;
+      if (isRecording || shouldRestart) {
+        shouldRestart = false;
+        recognition.stop();
+      } else {
+        shouldRestart = true;
+        try {
+          recognition.start();
+        } catch {
+          showToast('마이크를 다시 시작합니다.');
+        }
+      }
+    }
+
+    micBtn.addEventListener('click', toggleRecording);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        toggleRecording();
+      }
+    });
+
+    // Quick insert buttons
+    document.querySelectorAll('[data-insert]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.insert.replace(/\\n/g, '\n');
+        insertAtCursor(val);
+      });
+    });
+
+    // Font size controls
+    document.querySelectorAll('[data-font]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-font]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        editor.classList.remove('font-sm', 'font-md', 'font-lg');
+        editor.classList.add(btn.dataset.font);
+      });
+    });
+
+    // Editor events
+    [categorySelect, titleInput, editor].forEach((el) => {
+      el.addEventListener('input', () => {
+        updateStats();
+        saveCurrent();
+      });
+    });
+
+    // Copy & Clean & Export
+    document.getElementById('copyAllBtn').addEventListener('click', async () => {
+      const content = titleInput.value.trim()
+        ? `${titleInput.value.trim()}\n\n${editor.value.trim()}`
+        : editor.value.trim();
+      if (!content) return showToast('복사할 내용이 없습니다.');
+      await navigator.clipboard.writeText(content);
+      showToast('제목과 본문을 복사했습니다! 티스토리에 붙여넣으세요.');
+    });
+
+    document.getElementById('copyBodyBtn').addEventListener('click', async () => {
+      const content = editor.value.trim();
+      if (!content) return showToast('복사할 본문이 없습니다.');
+      await navigator.clipboard.writeText(content);
+      showToast('본문을 복사했습니다!');
+    });
+
+    document.getElementById('cleanTextBtn').addEventListener('click', () => {
+      let t = editor.value
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/ +([.,?!])/g, '$1')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+      editor.value = t;
+      updateStats();
+      saveCurrent();
+      showToast('중복 공백과 문단 간격을 깔끔하게 정리했습니다.');
+    });
+
+    document.getElementById('downloadTxtBtn').addEventListener('click', () => {
+      const title = titleInput.value.trim() || '음성글쓰기_초안';
+      const content = `${title}\n[${categorySelect.value}]\n\n${editor.value}`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${title.replace(/[\\/:*?"<>|]/g, '_')}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('TXT 파일로 저장했습니다.');
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (editor.value.trim() && !confirm('현재 작성 중인 내용을 지우고 새 글을 시작할까요?')) return;
+      titleInput.value = '';
+      editor.value = '';
+      updateStats();
+      saveCurrent();
+      showToast('새 글 화면으로 초기화했습니다.');
+    });
+
+    // Drafts
+    function getDrafts() {
+      try {
+        return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function renderDrafts() {
+      const drafts = getDrafts();
+      if (!drafts.length) {
+        draftList.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">아직 보관된 초안이 없습니다.</div>';
+        return;
+      }
+      draftList.innerHTML = drafts.map((d) => `
+        <div class="draft-item">
+          <div class="draft-info" data-load-draft="${d.id}">
+            <div class="draft-name">${d.title || '(제목 없음)'}</div>
+            <div class="draft-meta">${d.category} · ${d.date} · ${d.chars}자</div>
+          </div>
+          <button class="btn-sm" data-del-draft="${d.id}" type="button" aria-label="삭제">✕</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('saveDraftBtn').addEventListener('click', () => {
+      if (!editor.value.trim() && !titleInput.value.trim()) {
+        return showToast('보관할 내용을 먼저 입력해 주세요.');
+      }
+      const drafts = getDrafts();
+      drafts.unshift({
+        id: String(Date.now()),
+        category: categorySelect.value,
+        title: titleInput.value.trim() || editor.value.trim().slice(0, 22),
+        body: editor.value,
+        chars: editor.value.replace(/\s+/g, '').length,
+        date: new Date().toLocaleDateString('ko-KR')
+      });
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts.slice(0, 20)));
+      renderDrafts();
+      showToast('초안 보관함에 저장했습니다.');
+    });
+
+    draftList.addEventListener('click', (e) => {
+      const loadEl = e.target.closest('[data-load-draft]');
+      if (loadEl) {
+        const target = getDrafts().find((d) => d.id === loadEl.dataset.loadDraft);
+        if (!target) return;
+        categorySelect.value = target.category || '생활정보';
+        titleInput.value = target.title || '';
+        editor.value = target.body || '';
+        updateStats();
+        saveCurrent();
+        showToast('초안을 불러왔습니다.');
+        return;
+      }
+      const delEl = e.target.closest('[data-del-draft]');
+      if (delEl) {
+        const next = getDrafts().filter((d) => d.id !== delEl.dataset.delDraft);
+        localStorage.setItem(DRAFTS_KEY, JSON.stringify(next));
+        renderDrafts();
+        showToast('초안을 삭제했습니다.');
+      }
+    });
+
+    loadCurrent();
+    renderDrafts();
+  </script>
+</body>
+</html>
